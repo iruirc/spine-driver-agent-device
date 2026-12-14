@@ -9,9 +9,11 @@ description: Driver manifest for spine-driver-agent-device. Data, not instructio
 > skill; there is no procedure here to follow.
 
 Adapter for `agent-device` (callstack), which runs as an MCP server via `agent-device mcp`. The
-plugin ships it: its `.mcp.json` runs `agent-device@0.21.23` through `npx`, so installing the driver
-registers the server in Claude Code and in Codex. The tables were written against v0.21.0 and the
-`drag` rows checked against v0.21.14; the pin moved to 0.21.23 without a row-by-row re-check.
+plugin ships it: its `.mcp.json` runs `agent-device@0.22.4` through `npx`, so installing the driver
+registers the server in Claude Code and in Codex. The pin is exact, because `agent-device` breaks
+its tool arguments within a minor line too. The tables were written against v0.21.0. On v0.22.4 an
+iOS simulator passed `drag`, `gesture`, `video`, `reset_state`, `push`, `biometrics`, `performance`
+and `multi_device`; the other rows were not re-checked on it.
 
 ## Driver
 
@@ -39,7 +41,7 @@ ui_tree find assert screenshot video logs
 tap type swipe gesture drag key
 deeplink permissions alerts push biometrics location
 performance
-record_replay
+record_replay multi_device
 
 ## Capabilities: ios-device
 
@@ -114,6 +116,20 @@ Do not pin a device. Choose the target from what is attached, and pass an explic
 `--device`/`--udid`/`--serial` when more than one candidate is equally preferred — the server
 refuses to guess and fails with `AMBIGUOUS_MATCH` rather than answering about a device nobody
 selected.
+
+To drive several devices at once, open each with its own `session` and its own `udid` or `serial`,
+and pass that `session` on every later command: with two sessions live, a command without one fails
+with `AMBIGUOUS_MATCH`. Close every session the run opened when it ends, with `shutdown` for a
+simulator the run booted itself.
+
+The response level (`digest`, `default`, `full`) belongs to the server process, set through
+`AGENT_DEVICE_RESPONSE_LEVEL` or its config file. A tool call that passes `responseLevel` fails with
+`INVALID_ARGS`, and so does one that wraps its target in `target`: a ref, a selector or `x`/`y` go
+at the top level of the call.
+
+`target_covered` means the element is under something else, and the refusal names what. Dismiss
+that or scroll the element clear, then press it again; pressing its coordinates instead hits the
+thing on top.
 
 The server also drives tvOS, Android TV, Amazon Vega OS and HarmonyOS. Core's surface vocabulary has
 no names for those, so they are not declared here; they arrive when a platform that produces them

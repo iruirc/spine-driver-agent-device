@@ -8,9 +8,9 @@ spine-driver-agent-device is a driver plugin for [spine-toolkit](https://github.
 
 ## Installing the MCP Server
 
-Nothing to install by hand: the plugin's `.mcp.json` runs `agent-device@0.21.23 mcp` through `npx`
+Nothing to install by hand: the plugin's `.mcp.json` runs `agent-device@0.22.4 mcp` through `npx`
 (Node.js required), and Claude Code and Codex CLI both pick it up when the plugin is installed. The
-first start downloads the package; `npx -y agent-device@0.21.23 doctor` checks the machine. In Codex
+first start downloads the package; `npx -y agent-device@0.22.4 doctor` checks the machine. In Codex
 the server's tools are approved without a question per call; to be asked again, set
 `default_tools_approval_mode = "prompt"` under
 `[plugins."spine-driver-agent-device@<marketplace>".mcp_servers.agent-device]` in `~/.codex/config.toml`.

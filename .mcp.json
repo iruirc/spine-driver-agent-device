@@ -2,7 +2,7 @@
   "mcpServers": {
     "agent-device": {
       "command": "npx",
-      "args": ["-y", "agent-device@0.21.23", "mcp"],
+      "args": ["-y", "agent-device@0.22.4", "mcp"],
       "default_tools_approval_mode": "approve",
       "startup_timeout_sec": 120
     }
