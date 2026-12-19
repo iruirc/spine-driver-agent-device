@@ -13,7 +13,9 @@ plugin ships it: its `.mcp.json` runs `agent-device@0.22.4` through `npx`, so in
 registers the server in Claude Code and in Codex. The pin is exact, because `agent-device` breaks
 its tool arguments within a minor line too. The tables were written against v0.21.0. On v0.22.4 an
 iOS simulator passed `drag`, `gesture`, `video`, `reset_state`, `push`, `biometrics`, `performance`
-and `multi_device`; the other rows were not re-checked on it.
+and `multi_device`; `multi_device` also passed on two physical iPhones on iOS 27.3 and on two Android
+emulators on API 35. It is not declared on `android-device`, which has not had two phones to check
+it on. The other rows were not re-checked on v0.22.4.
 
 ## Driver
 
@@ -50,6 +52,7 @@ ui_tree find assert screenshot video logs
 tap type swipe drag key
 deeplink alerts
 performance
+multi_device
 
 ## Capabilities: android-emulator
 
@@ -58,7 +61,7 @@ ui_tree find assert screenshot video logs
 tap type swipe gesture drag key
 deeplink permissions alerts push biometrics location network_conditions
 performance
-record_replay
+record_replay multi_device
 
 ## Capabilities: android-device
 
@@ -104,6 +107,17 @@ XCTest backend, which drives open, close, interactions, snapshots and screenshot
 logs, recording, deep links or performance sampling; a CoreDevice-backed device has all of them.
 And the modular platform packages are per-backend, so a surface this table declares may simply be
 absent from a given machine.
+
+**A physical iPhone needs your own signing.** The server builds an XCTest runner and installs it on
+the phone, and by default the runner is signed for the team of `agent-device`'s authors, so the
+first `open` fails with `xcodebuild build-for-testing failed` and the runner log says `No Account
+for Team`. The server reads the signing only from its environment, not from its config file: set
+`AGENT_DEVICE_IOS_TEAM_ID` to a team the machine's Xcode has an account for and
+`AGENT_DEVICE_IOS_BUNDLE_ID` to a bundle id of that team's own, such as
+`com.example.agentdevice.runner`, in the environment the agent session starts from, then start the
+session again. Never put either into this plugin's `.mcp.json`: they belong to each user. When the
+run ends, the runner stays on the phone as `<bundle id>.uitests.xctrunner`; uninstall it if the owner
+asked for a clean phone.
 
 **`diff screenshot` is not declared.** It exists in the CLI and in the command reference, but the
 MCP `diff` tool locks its `kind` field to `snapshot`, so pixel-baseline comparison is unreachable
