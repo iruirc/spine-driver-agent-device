@@ -15,7 +15,8 @@ its tool arguments within a minor line too. The tables were written against v0.2
 iOS simulator passed `drag`, `gesture`, `video`, `reset_state`, `push`, `biometrics`, `performance`
 and `multi_device`; `multi_device` also passed on two physical iPhones on iOS 27.3 and on two Android
 emulators on API 35. It is not declared on `android-device`, which has not had two phones to check
-it on. The other rows were not re-checked on v0.22.4.
+it on. `hold` passed on an iOS simulator: a 5-second hold, read off a screen recording frame by frame.
+It is not declared on `ios-device`, `android-emulator` or `android-device`, which have not been checked. The other rows were not re-checked on v0.22.4.
 
 ## Driver
 
@@ -40,7 +41,7 @@ browser
 
 launch stop install reset_state
 ui_tree find assert screenshot video logs
-tap type swipe gesture drag key
+tap type swipe gesture drag hold key
 deeplink permissions alerts push biometrics location
 performance
 record_replay multi_device
@@ -118,6 +119,14 @@ for Team`. The server reads the signing only from its environment, not from its 
 session again. Never put either into this plugin's `.mcp.json`: they belong to each user. When the
 run ends, the runner stays on the phone as `<bundle id>.uitests.xctrunner`; uninstall it if the owner
 asked for a clean phone.
+
+**The screen cannot be read while a finger is held.** A `longpress` keeps the session busy for its
+whole duration, so what the screen shows during the hold is read off a recording. Start it with
+`record start` as its own call before the `batch`: inside `batch` it fails with
+`bounded_composite_resource_unsupported`. Put the steps up to and including the hold in the `batch`, so
+nothing the app times runs out between them, then `record stop`. Beside the video the server writes
+`<name>.gesture-telemetry.json`, which gives when the hold started and how long it lasted; extract the
+frames of that window with `ffmpeg` and read the state off them.
 
 **`diff screenshot` is not declared.** It exists in the CLI and in the command reference, but the
 MCP `diff` tool locks its `kind` field to `snapshot`, so pixel-baseline comparison is unreachable
