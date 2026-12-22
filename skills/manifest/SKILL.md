@@ -32,12 +32,11 @@ namespace = agent-device, plugin_spine-driver-agent-device_agent-device, agentde
 The server starts one background service, `daemon.js`, and every chat on the machine shares it: the
 sessions of other chats live in it too. It exits by itself about 5 minutes after its last session
 closes, and the runner under it stays warm as long. A stage that opened a session ends it by closing
-that session by name, never by stopping the service. `status` lists every open session with its device
-and the folder it was opened from.
+that session by name, never by stopping the service. The `session` tool of the server lists every open
+session with its name and device.
 
 process = agent-device/dist/src/internal/daemon.js
 ends = session
-status = npx -y agent-device@0.22.4 device status
 
 ## Targets
 
@@ -154,8 +153,9 @@ selected.
 
 Open the session under the name the orchestrator gives for the task, never under `default`: the
 default session belongs to whoever opened it first, and a name that is the task's own is the one the
-orchestrator can find and close. The version in `status` is the one `.mcp.json` pins, and a bump of
-the pin moves both; the lint holds them equal.
+orchestrator can find and close. The folder that `agent-device device status` prints for a session is
+the working folder of the shared daemon, the folder of whichever chat started it, and not the project of
+whoever opened the session: tell sessions apart by name and device, never by that folder.
 
 To drive several devices at once, open each with its own `session` and its own `udid` or `serial`,
 and pass that `session` on every later command: with two sessions live, a command without one fails
